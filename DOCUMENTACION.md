@@ -274,6 +274,14 @@ Con loopback nativo, se usa `getUserMedia({ deviceId: 'dispositivo_loopback' })`
 - F11: pantalla completa nativa del navegador (la app sincroniza layout automáticamente)
 - Ctrl+F o botón en la toolbar: solo toggle del layout app (sin browser fullscreen)
 
+| Acción | Browser FS | layoutMode |
+|--------|-----------|------------|
+| F11 | toggle nativo | sincronizado vía `fullscreenchange` |
+| Ctrl+F | no | toggle |
+| Toolbar click | no | toggle |
+| Esc (con browser FS) | sale (navegador) | `fullscreenchange` → `'lab'` |
+| Esc (sin browser FS, app FS) | - | sale a `'lab'` |
+
 ### 4.4 fftSize=2048, smoothingTimeConstant=0
 
 | Parámetro | Valor | Razón |
@@ -689,4 +697,4 @@ Al destruir:
 ---
 
 *Documentación generada durante el desarrollo del proyecto Osciloscopio Web.*
-*Última actualización: 2026-07-29* (F11 nativo del navegador, Ctrl+F/toolbar solo layout app)
+*Última actualización: 2026-07-29* (F11 nativo, matriz comportamiento fullscreen)
