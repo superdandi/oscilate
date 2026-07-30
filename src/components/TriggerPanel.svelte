@@ -1,5 +1,6 @@
 <script>
-  import { trigger, mode } from '../stores/controls.js'
+  import Tooltip from './Tooltip.svelte'
+  import { trigger } from '../stores/controls.js'
 
   function setSource(src) {
     trigger.update(v => { v.source = src; return v })
@@ -12,10 +13,6 @@
   function setMode(m) {
     trigger.update(v => { v.mode = m; return v })
   }
-
-  function setHoldoff(v) {
-    trigger.update(t => { t.holdoff = +v; return t })
-  }
 </script>
 
 <div class="panel">
@@ -23,77 +20,87 @@
 
   <div class="ctrl-row">
     <span class="label">Source</span>
-    <div class="btn-group">
-      {#each ['ch1', 'ch2', 'line'] as src}
-        <button
-          class="btn-sm"
-          class:active={$trigger.source === src}
-          on:click={() => setSource(src)}
-        >
-          {src.toUpperCase()}
-        </button>
-      {/each}
-    </div>
+    <Tooltip text="Fuente del disparo. CH1: canal 1. CH2: canal 2. LINE: frecuencia de red eléctrica (50/60Hz).">
+      <div class="btn-group">
+        {#each ['ch1', 'ch2', 'line'] as src}
+          <button
+            class="btn-sm"
+            class:active={$trigger.source === src}
+            on:click={() => setSource(src)}
+          >
+            {src.toUpperCase()}
+          </button>
+        {/each}
+      </div>
+    </Tooltip>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Level</span>
-    <div class="level-group">
-      <input
-        type="range"
-        min="-1" max="1" step="0.01"
-        value={$trigger.level}
-        on:input={e => trigger.update(v => { v.level = +e.target.value; return v })}
-        class="slider"
-      />
-      <span class="value">{$trigger.level.toFixed(2)}</span>
-    </div>
+    <Tooltip text="Nivel de voltaje para el disparo. La señal debe cruzar este nivel para disparar la base de tiempo.">
+      <div class="level-group">
+        <input
+          type="range"
+          min="-1" max="1" step="0.01"
+          value={$trigger.level}
+          on:input={e => trigger.update(v => { v.level = +e.target.value; return v })}
+          class="slider"
+        />
+        <span class="value">{$trigger.level.toFixed(2)}</span>
+      </div>
+    </Tooltip>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Slope</span>
-    <div class="btn-group">
-      <button
-        class="btn-sm"
-        class:active={$trigger.slope === 'rising'}
-        on:click={() => setSlope('rising')}
-      >
-        ↗
-      </button>
-      <button
-        class="btn-sm"
-        class:active={$trigger.slope === 'falling'}
-        on:click={() => setSlope('falling')}
-      >
-        ↘
-      </button>
-    </div>
+    <Tooltip text="Pendiente de disparo. Rising (↗): dispara en flanco ascendente. Falling (↘): dispara en flanco descendente.">
+      <div class="btn-group">
+        <button
+          class="btn-sm"
+          class:active={$trigger.slope === 'rising'}
+          on:click={() => setSlope('rising')}
+        >
+          ↗
+        </button>
+        <button
+          class="btn-sm"
+          class:active={$trigger.slope === 'falling'}
+          on:click={() => setSlope('falling')}
+        >
+          ↘
+        </button>
+      </div>
+    </Tooltip>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Mode</span>
-    <div class="btn-group">
-      {#each ['auto', 'normal', 'single'] as m}
-        <button
-          class="btn-sm"
-          class:active={$trigger.mode === m}
-          on:click={() => setMode(m)}
-        >
-          {m === 'single' ? 'SGL' : m.toUpperCase()}
-        </button>
-      {/each}
-    </div>
+    <Tooltip text="Modo de disparo. Auto: barre continuamente aunque no haya trigger (señal libre). Normal: solo barre cuando hay trigger. SGL (Single): captura un solo evento y se detiene.">
+      <div class="btn-group">
+        {#each ['auto', 'normal', 'single'] as m}
+          <button
+            class="btn-sm"
+            class:active={$trigger.mode === m}
+            on:click={() => setMode(m)}
+          >
+            {m === 'single' ? 'SGL' : m.toUpperCase()}
+          </button>
+        {/each}
+      </div>
+    </Tooltip>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Holdoff</span>
-    <input
-      type="range"
-      min="0" max="1" step="0.01"
-      value={$trigger.holdoff}
-      on:input={e => setHoldoff(e.target.value)}
-      class="slider"
-    />
+    <Tooltip text="Tiempo de espera entre disparos. Útil para estabilizar formas de onda complejas con múltiples cruces por nivel.">
+      <input
+        type="range"
+        min="0" max="1" step="0.01"
+        value={$trigger.holdoff}
+        on:input={e => trigger.update(t => { t.holdoff = +e.target.value; return t })}
+        class="slider"
+      />
+    </Tooltip>
   </div>
 </div>
 

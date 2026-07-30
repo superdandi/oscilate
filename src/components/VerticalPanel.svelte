@@ -1,10 +1,9 @@
 <script>
+  import Tooltip from './Tooltip.svelte'
   import { voltsPerDiv, position, channelEnabled, coupling, invert } from '../stores/controls.js'
 
   const V_DIV_STEPS = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]
   const COUPLING_OPTS = ['AC', 'DC', 'GND']
-
-  let ch = 'ch1'
 
   function stepUp(store, key) {
     store.update(v => {
@@ -55,52 +54,60 @@
   {#each ['ch1', 'ch2'] as chKey}
     <div class="channel-block">
       <div class="ch-header">
-        <button
-          class="ch-btn"
-          class:enabled={$channelEnabled[chKey]}
-          style:color={chKey === 'ch1' ? '#00ff88' : '#ff8800'}
-          on:click={() => toggleChannel(chKey)}
-        >
-          {chKey.toUpperCase()}
-        </button>
+        <Tooltip text="Habilitar o deshabilitar la visualización de este canal.">
+          <button
+            class="ch-btn"
+            class:enabled={$channelEnabled[chKey]}
+            style:color={chKey === 'ch1' ? '#00ff88' : '#ff8800'}
+            on:click={() => toggleChannel(chKey)}
+          >
+            {chKey.toUpperCase()}
+          </button>
+        </Tooltip>
       </div>
 
       <div class="ch-control">
         <span class="label">V/Div</span>
-        <div class="step-group">
-          <button class="step-btn" on:click={() => stepDown(voltsPerDiv, chKey)}>−</button>
-          <span class="value">{$voltsPerDiv[chKey] >= 1 ? `${$voltsPerDiv[chKey]}V` : `${$voltsPerDiv[chKey]*1000}mV`}</span>
-          <button class="step-btn" on:click={() => stepUp(voltsPerDiv, chKey)}>+</button>
-        </div>
+        <Tooltip text="Volts por división vertical. Controla la escala de amplitud. Pasos: 2mV a 10V por división.">
+          <div class="step-group">
+            <button class="step-btn" on:click={() => stepDown(voltsPerDiv, chKey)}>−</button>
+            <span class="value">{$voltsPerDiv[chKey] >= 1 ? `${$voltsPerDiv[chKey]}V` : `${$voltsPerDiv[chKey]*1000}mV`}</span>
+            <button class="step-btn" on:click={() => stepUp(voltsPerDiv, chKey)}>+</button>
+          </div>
+        </Tooltip>
       </div>
 
       <div class="ch-control">
         <span class="label">Pos</span>
-        <input
-          type="range"
-          min="-1" max="1" step="0.01"
-          bind:value={$position[chKey]}
-          on:input={e => position.update(v => { v[chKey] = +e.target.value; return v })}
-          class="slider"
-        />
+        <Tooltip text="Desplazamiento vertical del canal. Ajusta la posición de la línea de base en la pantalla.">
+          <input
+            type="range"
+            min="-1" max="1" step="0.01"
+            bind:value={$position[chKey]}
+            on:input={e => position.update(v => { v[chKey] = +e.target.value; return v })}
+            class="slider"
+          />
+        </Tooltip>
       </div>
 
       <div class="ch-control row">
-        <button
-          class="btn-cpl"
-          on:click={() => cycleCoupling(chKey)}
-          title="Acoplamiento"
-        >
-          {$coupling[chKey]}
-        </button>
-        <button
-          class="btn-opt"
-          class:active={$invert[chKey]}
-          on:click={() => toggleInvert(chKey)}
-          title="Invertir"
-        >
-          INV
-        </button>
+        <Tooltip text="Acoplamiento de entrada. AC: bloquea componente DC. DC: pasa la señal completa. GND: conecta a tierra como referencia.">
+          <button
+            class="btn-cpl"
+            on:click={() => cycleCoupling(chKey)}
+          >
+            {$coupling[chKey]}
+          </button>
+        </Tooltip>
+        <Tooltip text="Invertir polaridad de la señal. Voltea la forma de onda 180°.">
+          <button
+            class="btn-opt"
+            class:active={$invert[chKey]}
+            on:click={() => toggleInvert(chKey)}
+          >
+            INV
+          </button>
+        </Tooltip>
       </div>
     </div>
   {/each}

@@ -5,6 +5,7 @@
   import { audioState, isRunning } from '../stores/audio.js'
   import { mode } from '../stores/controls.js'
   import { layoutMode, availableSources } from '../stores/ui.js'
+  import Tooltip from './Tooltip.svelte'
 
   let selectedSourceType = 'mic'
   let selectedDeviceId = 'default'
@@ -46,63 +47,74 @@
     navigator.mediaDevices?.addEventListener('devicechange', onDeviceChange)
     return () => {
       navigator.mediaDevices?.removeEventListener('devicechange', onDeviceChange)
-
     }
   })
 </script>
 
 <div class="toolbar">
   <div class="toolbar-group">
-    <button class="btn-source" class:active={selectedSourceType === 'mic'} on:click={() => selectedSourceType = 'mic'}>
-      Mic
-    </button>
-    <button class="btn-source" class:active={selectedSourceType === 'system'} on:click={() => selectedSourceType = 'system'}>
-      Sistema
-    </button>
+    <Tooltip text="Capturar audio desde el micrófono del sistema. Selecciona el dispositivo en el menú desplegable.">
+      <button class="btn-source" class:active={selectedSourceType === 'mic'} on:click={() => selectedSourceType = 'mic'}>
+        Mic
+      </button>
+    </Tooltip>
+    <Tooltip text="Capturar audio del sistema desde una pestaña del navegador (Chrome/Safari). Debes compartir una pestaña con audio.">
+      <button class="btn-source" class:active={selectedSourceType === 'system'} on:click={() => selectedSourceType = 'system'}>
+        Sistema
+      </button>
+    </Tooltip>
   </div>
 
   <div class="toolbar-group">
     {#if selectedSourceType === 'mic'}
-      <select bind:value={selectedDeviceId} class="sel-device">
-        {#each $availableSources as dev}
-          <option value={dev.deviceId}>{dev.label}</option>
-        {/each}
-      </select>
+      <Tooltip text="Selecciona el dispositivo de entrada de audio (micrófono o interfaz).">
+        <select bind:value={selectedDeviceId} class="sel-device">
+          {#each $availableSources as dev}
+            <option value={dev.deviceId}>{dev.label}</option>
+          {/each}
+        </select>
+      </Tooltip>
     {:else}
       <span class="hint">Comparte una pestaña con audio</span>
     {/if}
   </div>
 
   <div class="toolbar-group">
-    <button
-      class="btn-run"
-      class:running={$isRunning}
-      on:click={toggleRunning}
-      disabled={$audioState === 'error'}
-    >
-      {$isRunning ? '■ DETENER' : '▶ RUN'}
-    </button>
+    <Tooltip text="Inicia o detiene la adquisición de la señal. RUN: captura continua. STOP: congela la pantalla.">
+      <button
+        class="btn-run"
+        class:running={$isRunning}
+        on:click={toggleRunning}
+        disabled={$audioState === 'error'}
+      >
+        {$isRunning ? '■ DETENER' : '▶ RUN'}
+      </button>
+    </Tooltip>
   </div>
 
   <div class="toolbar-divider"></div>
 
   <div class="toolbar-group mode-group">
-    {#each ['mono', 'stereo', 'add', 'sub', 'xy'] as m}
-      <button
-        class="btn-mode"
-        class:active={$mode === m}
-        on:click={() => setMode(m)}
-      >
-        {m.toUpperCase()}
-      </button>
-    {/each}
+    <Tooltip text="Mono: un solo canal. Stereo: dos canales (CH1 izquierdo, CH2 derecho). Add: suma de canales. Sub: resta (CH1-CH2). XY: modo Lissajous.">
+      {#each ['mono', 'stereo', 'add', 'sub', 'xy'] as m}
+        <button
+          class="btn-mode"
+          class:active={$mode === m}
+          on:click={() => setMode(m)}
+        >
+          {m.toUpperCase()}
+        </button>
+      {/each}
+    </Tooltip>
   </div>
 
   <div class="toolbar-divider"></div>
 
-  <button class="btn-icon" on:click={toggleFullscreen} title="Pantalla completa">
-    {$layoutMode === 'lab' ? '⛶' : '⊞'}
-  </button>
+  <Tooltip text="Alternar entre modo laboratorio (pantalla + controles) y pantalla completa. Atajo: F11.">
+    <button class="btn-icon" on:click={toggleFullscreen}>
+      {$layoutMode === 'lab' ? '⛶' : '⊞'}
+    </button>
+  </Tooltip>
 </div>
 
 <style>

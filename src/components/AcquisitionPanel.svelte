@@ -1,4 +1,5 @@
 <script>
+  import Tooltip from './Tooltip.svelte'
   import { acquisitionMode } from '../stores/controls.js'
   import { isRunning } from '../stores/audio.js'
   import { setSource, stopEngine } from '../audio/engine-manager.js'
@@ -25,28 +26,34 @@
 
   <div class="ctrl-row">
     <div class="btn-group-wide">
-      <button class="btn-run" class:running={$isRunning} on:click={toggleRunning}>
-        {$isRunning ? '■ STOP' : '▶ RUN'}
-      </button>
-      <button class="btn-sseq">
-        S-SEQ
-      </button>
+      <Tooltip text="Inicia o detiene la adquisición. RUN: captura continua de la señal. STOP: congela la forma de onda actual.">
+        <button class="btn-run" class:running={$isRunning} on:click={toggleRunning}>
+          {$isRunning ? '■ STOP' : '▶ RUN'}
+        </button>
+      </Tooltip>
+      <Tooltip text="Single Sequence: prepara el osciloscopio para capturar un solo evento de disparo y luego se detiene automáticamente.">
+        <button class="btn-sseq" disabled>
+          S-SEQ
+        </button>
+      </Tooltip>
     </div>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Mode</span>
-    <div class="btn-group">
-      {#each ['sample', 'average', 'peak'] as m}
-        <button
-          class="btn-sm"
-          class:active={$acquisitionMode === m}
-          on:click={() => setAcqMode(m)}
-        >
-          {m === 'sample' ? 'SMP' : m === 'average' ? 'AVG' : 'PEAK'}
-        </button>
-      {/each}
-    </div>
+    <Tooltip text="Modo de adquisición. SMP (Sample): modo normal, un punto por intervalo. AVG (Average): promedia múltiples adquisiciones para reducir ruido. PEAK: detecta valores máximos/mínimos, captura glitches.">
+      <div class="btn-group">
+        {#each ['sample', 'average', 'peak'] as m}
+          <button
+            class="btn-sm"
+            class:active={$acquisitionMode === m}
+            on:click={() => setAcqMode(m)}
+          >
+            {m === 'sample' ? 'SMP' : m === 'average' ? 'AVG' : 'PEAK'}
+          </button>
+        {/each}
+      </div>
+    </Tooltip>
   </div>
 </div>
 
@@ -78,8 +85,8 @@
     display: flex;
     gap: 2px;
   }
-  .btn-group-wide {
-    width: 100%;
+  .btn-group-wide > :global(.tooltip-wrapper) {
+    flex: 1;
   }
   .btn-run {
     background: #1a1a1a;
@@ -107,6 +114,7 @@
     font-weight: bold;
   }
   .btn-sseq:hover { background: #2a2a2a; }
+  .btn-sseq:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-sm {
     background: #1a1a1a;
     color: #aaa;

@@ -1,5 +1,6 @@
 <script>
   import CRTScreen from './CRTScreen.svelte'
+  import Tooltip from './Tooltip.svelte'
   import { layoutMode } from '../stores/ui.js'
 
   function exitFullscreen() {
@@ -10,9 +11,11 @@
 <div class="fullscreen-layout">
   <CRTScreen />
 
-  <button class="exit-btn" on:click={exitFullscreen} title="Salir de pantalla completa (Esc)">
-    ⊞ SALIR
-  </button>
+  <Tooltip text="Volver al modo laboratorio con controles. Atajo: Esc.">
+    <button class="exit-btn" on:click={exitFullscreen}>
+      ⊞ SALIR
+    </button>
+  </Tooltip>
 </div>
 
 <style>

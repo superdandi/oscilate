@@ -1,12 +1,9 @@
 <script>
+  import Tooltip from './Tooltip.svelte'
   import { display } from '../stores/controls.js'
 
   function setIntensity(v) {
     display.update(d => { d.intensity = +v; return d })
-  }
-
-  function setPersistence(p) {
-    display.update(d => { d.persistence = p; return d })
   }
 
   function cyclePersistence() {
@@ -24,21 +21,25 @@
 
   <div class="ctrl-row">
     <span class="label">Intens</span>
-    <input
-      type="range"
-      min="0.05" max="1" step="0.01"
-      value={$display.intensity}
-      on:input={e => setIntensity(e.target.value)}
-      class="slider"
-    />
+    <Tooltip text="Intensidad del trazo (brillo de la forma de onda en pantalla). Ajusta el nivel de luminosidad.">
+      <input
+        type="range"
+        min="0.05" max="1" step="0.01"
+        value={$display.intensity}
+        on:input={e => setIntensity(e.target.value)}
+        class="slider"
+      />
+    </Tooltip>
     <span class="value">{$display.intensity.toFixed(2)}</span>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Persist</span>
-    <button class="btn-persist" on:click={cyclePersistence}>
-      {$display.persistence === 'off' ? 'OFF' : $display.persistence === 'infinite' ? 'INF' : 'VAR'}
-    </button>
+    <Tooltip text="Persistencia de la traza. OFF: sin persistencia (traza limpia). VAR: decaimiento variable. INF: acumulación infinita (efecto fosforoscopio).">
+      <button class="btn-persist" on:click={cyclePersistence}>
+        {$display.persistence === 'off' ? 'OFF' : $display.persistence === 'infinite' ? 'INF' : 'VAR'}
+      </button>
+    </Tooltip>
   </div>
 </div>
 

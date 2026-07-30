@@ -1,5 +1,6 @@
 <script>
-  import { timePerDiv, hPosition, voltsPerDiv, mode } from '../stores/controls.js'
+  import Tooltip from './Tooltip.svelte'
+  import { timePerDiv, hPosition, mode } from '../stores/controls.js'
 
   const T_DIV_STEPS = [
     1e-6, 2e-6, 5e-6,
@@ -10,10 +11,6 @@
     1e-1, 2e-1, 5e-1,
     1, 2, 5
   ]
-
-  let _mode
-
-  const unsub = mode.subscribe(v => _mode = v)
 
   function stepUp() {
     timePerDiv.update(v => {
@@ -47,29 +44,35 @@
 
   <div class="ctrl-row">
     <span class="label">Time/Div</span>
-    <div class="step-group">
-      <button class="step-btn" on:click={stepDown}>−</button>
-      <span class="value">{formatTime($timePerDiv)}</span>
-      <button class="step-btn" on:click={stepUp}>+</button>
-    </div>
+    <Tooltip text="Tiempo por división horizontal. Controla la velocidad de barrido. Pasos: 1µs a 5s por división.">
+      <div class="step-group">
+        <button class="step-btn" on:click={stepDown}>−</button>
+        <span class="value">{formatTime($timePerDiv)}</span>
+        <button class="step-btn" on:click={stepUp}>+</button>
+      </div>
+    </Tooltip>
   </div>
 
   <div class="ctrl-row">
     <span class="label">Pos H</span>
-    <input
-      type="range"
-      min="-1" max="1" step="0.01"
-      bind:value={$hPosition}
-      on:input={e => hPosition.set(+e.target.value)}
-      class="slider"
-    />
+    <Tooltip text="Desplazamiento horizontal. Mueve la forma de onda hacia la izquierda o derecha en la pantalla.">
+      <input
+        type="range"
+        min="-1" max="1" step="0.01"
+        bind:value={$hPosition}
+        on:input={e => hPosition.set(+e.target.value)}
+        class="slider"
+      />
+    </Tooltip>
   </div>
 
   <div class="ctrl-row">
     <span class="label">XY</span>
-    <button class="btn-xy" class:active={$mode === 'xy'} on:click={toggleXY}>
-      {$mode === 'xy' ? 'ON' : 'OFF'}
-    </button>
+    <Tooltip text="Modo XY (Lissajous). Canal 1 en eje X, Canal 2 en eje Y. Útil para medir fase y frecuencia relativa.">
+      <button class="btn-xy" class:active={$mode === 'xy'} on:click={toggleXY}>
+        {$mode === 'xy' ? 'ON' : 'OFF'}
+      </button>
+    </Tooltip>
   </div>
 </div>
 
