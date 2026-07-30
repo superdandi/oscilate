@@ -628,12 +628,22 @@ Al destruir:
    `resume()` después de interacción de usuario. **Solución:** Inicialización lazy
    dentro del handler de RUN.
 
-#### Próximos pasos (Fase 2)
+### 2026-07-29 — Fase 2: Controles avanzados
 
-- Stereo completo con ChannelSplitter
-- Implementación de Add/Subtract
-- Trigger normal y single
-- Mejora en manejo de estados
+#### Implementación
+
+- **[+] Modos de visualización**: MONO, STEREO, ADD, SUB, XY con renderizado diferenciado (`CRTScreen.svelte`)
+- **[+] Lissajous**: Nuevo módulo `rendering/lissajous.js` para modo XY
+- **[+] Zoom horizontal**: Store `hZoom` (1x–50x) + control en `HorizontalPanel.svelte` con `zoomSlice()`
+- **[+] Autoscale**: Botón AUTO en toolbar + `utils/autoscale.js` — detecta pico y frecuencia, ajusta V/Div y Time/Div
+- **[+] Toolbar documentada**: Tabla completa con todos los modos explicados
+
+#### Problemas encontrados
+
+4. **Store `.value()` mal usado como método**: En `autoscale.js` se usó `channelEnabled.value()`,
+   `timeDomainData.value()` y `sampleRate.value()`. En Svelte 5, `.value` es una **propiedad getter**,
+   no un método. Llamarlo con paréntesis ejecuta el valor retornado como función, lanzando
+   `TypeError` silencioso. **Solución:** Usar `get(store)` de `svelte/store`.
 
 ---
 
@@ -678,4 +688,4 @@ Al destruir:
 ---
 
 *Documentación generada durante el desarrollo del proyecto Osciloscopio Web.*
-*Última actualización: 2026-07-29* (Añadidos: Autoscale, Zoom H, modos de visualización)
+*Última actualización: 2026-07-29* (Añadidos: Autoscale, Zoom H, modos de visualización, bugfix store `.value()`)
