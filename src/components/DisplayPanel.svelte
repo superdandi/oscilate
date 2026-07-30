@@ -3,15 +3,14 @@
   import { display } from '../stores/controls.js'
 
   function setIntensity(v) {
-    display.update(d => { d.intensity = +v; return d })
+    display.update(d => ({ ...d, intensity: +v }))
   }
 
   function cyclePersistence() {
     display.update(d => {
       const opts = ['off', 'variable', 'infinite']
       const idx = opts.indexOf(d.persistence)
-      d.persistence = opts[(idx + 1) % opts.length]
-      return d
+      return { ...d, persistence: opts[(idx + 1) % opts.length] }
     })
   }
 </script>

@@ -10,8 +10,8 @@
       const arr = V_DIV_STEPS
       const cur = v[key]
       const idx = arr.indexOf(cur)
-      if (idx < arr.length - 1) v[key] = arr[idx + 1]
-      return v
+      if (idx < arr.length - 1) return { ...v, [key]: arr[idx + 1] }
+      return { ...v }
     })
   }
 
@@ -20,8 +20,8 @@
       const arr = V_DIV_STEPS
       const cur = v[key]
       const idx = arr.indexOf(cur)
-      if (idx > 0) v[key] = arr[idx - 1]
-      return v
+      if (idx > 0) return { ...v, [key]: arr[idx - 1] }
+      return { ...v }
     })
   }
 
@@ -29,22 +29,20 @@
     coupling.update(v => {
       const cur = v[key]
       const idx = COUPLING_OPTS.indexOf(cur)
-      v[key] = COUPLING_OPTS[(idx + 1) % COUPLING_OPTS.length]
-      return v
+      return { ...v, [key]: COUPLING_OPTS[(idx + 1) % COUPLING_OPTS.length] }
     })
   }
 
   function toggleInvert(key) {
-    invert.update(v => { v[key] = !v[key]; return v })
+    invert.update(v => ({ ...v, [key]: !v[key] }))
   }
 
   function toggleChannel(key) {
-    channelEnabled.update(v => { v[key] = !v[key]; return v })
+    channelEnabled.update(v => ({ ...v, [key]: !v[key] }))
   }
 
-  function formatV(v) {
-    if (v >= 1) return `${v}V`
-    return `${v * 1000}mV`
+  function setPosition(key, val) {
+    position.update(v => ({ ...v, [key]: val }))
   }
 </script>
 
@@ -83,8 +81,8 @@
           <input
             type="range"
             min="-1" max="1" step="0.01"
-            bind:value={$position[chKey]}
-            on:input={e => position.update(v => { v[chKey] = +e.target.value; return v })}
+            value={$position[chKey]}
+            on:input={e => setPosition(chKey, +e.target.value)}
             class="slider"
           />
         </Tooltip>

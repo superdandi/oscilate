@@ -3,15 +3,23 @@
   import { trigger } from '../stores/controls.js'
 
   function setSource(src) {
-    trigger.update(v => { v.source = src; return v })
+    trigger.update(v => ({ ...v, source: src }))
   }
 
   function setSlope(slope) {
-    trigger.update(v => { v.slope = slope; return v })
+    trigger.update(v => ({ ...v, slope }))
   }
 
   function setMode(m) {
-    trigger.update(v => { v.mode = m; return v })
+    trigger.update(v => ({ ...v, mode: m }))
+  }
+
+  function setLevel(val) {
+    trigger.update(v => ({ ...v, level: +val }))
+  }
+
+  function setHoldoff(val) {
+    trigger.update(v => ({ ...v, holdoff: +val }))
   }
 </script>
 
@@ -43,7 +51,7 @@
           type="range"
           min="-1" max="1" step="0.01"
           value={$trigger.level}
-          on:input={e => trigger.update(v => { v.level = +e.target.value; return v })}
+          on:input={e => setLevel(e.target.value)}
           class="slider"
         />
         <span class="value">{$trigger.level.toFixed(2)}</span>
@@ -97,7 +105,7 @@
         type="range"
         min="0" max="1" step="0.01"
         value={$trigger.holdoff}
-        on:input={e => trigger.update(t => { t.holdoff = +e.target.value; return t })}
+        on:input={e => setHoldoff(e.target.value)}
         class="slider"
       />
     </Tooltip>

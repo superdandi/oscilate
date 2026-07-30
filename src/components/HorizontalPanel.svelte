@@ -37,6 +37,10 @@
   function toggleXY() {
     mode.update(v => v === 'xy' ? 'mono' : 'xy')
   }
+
+  function setHPosition(val) {
+    hPosition.set(+val)
+  }
 </script>
 
 <div class="panel">
@@ -59,8 +63,8 @@
       <input
         type="range"
         min="-1" max="1" step="0.01"
-        bind:value={$hPosition}
-        on:input={e => hPosition.set(+e.target.value)}
+        value={$hPosition}
+        on:input={e => setHPosition(e.target.value)}
         class="slider"
       />
     </Tooltip>
