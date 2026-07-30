@@ -359,6 +359,7 @@ como micrófono.
 | Time/Div | Tiempo por división (pasos: 1µs a 5s) |
 | Pos H | Posición horizontal (desplazamiento) |
 | XY | Modo Lissajous (CH1 vs CH2) |
+| Zoom H | Zoom horizontal (1x a 50x). Expande la porción central de la señal |
 
 #### TRIGGER
 
@@ -376,6 +377,22 @@ como micrófono.
 |---------|-------------|
 | Intens | Intensidad del trazo (0.05 a 1) |
 | Persist | Persistencia: OFF / VAR / INF |
+
+#### TOOLBAR
+
+| Control | Descripción |
+|---------|-------------|
+| Mic / Sistema | Selecciona fuente de captura (micrófono o audio del sistema) |
+| Dispositivo | Menú desplegable para elegir el dispositivo de entrada |
+| Run / Stop | Inicia o detiene la adquisición en tiempo real |
+| **Modos** | |
+| MONO | Muestra un solo canal (CH1). Para fuente mono, es la señal directa |
+| STEREO | Muestra CH1 (verde) y CH2 (naranja) superpuestos, cada uno con su V/Div y posición |
+| ADD | CH1 + CH2 en magenta. Útil para ver contenido común en ambos canales |
+| SUB | CH1 − CH2 en amarillo. Revela diferencias entre canales |
+| XY | Modo Lissajous: CH1 en eje X, CH2 en eje Y. Dibuja trayectoria conectada |
+| AUTO | Ajusta automáticamente V/Div y Time/Div para que la señal ocupe ~70% vertical |
+| Fullscreen | Alterna entre laboratorio (CRT + controles) y pantalla completa |
 
 #### MEDICIÓN
 
@@ -462,6 +479,24 @@ findTriggerPoint(data, level, slope)
 // → index del punto de disparo, o -1 si no encuentra
 ```
 
+#### `src/utils/autoscale.js`
+
+```js
+autoscale()
+// Lee el buffer del canal activo, calcula V/Div ideal (señal al 70% vertical)
+// y Time/Div ideal (~4 ciclos visibles). Resetea Zoom H a 1x.
+// Usa nearestStep() para elegir el valor estándar más cercano.
+// detectFrequency() usa cruce por cero con mediana para robustez.
+```
+
+#### `src/rendering/lissajous.js`
+
+```js
+drawLissajous(ctx, width, height, dataX, dataY, options)
+// options: { color, intensity, scaleX, scaleY, offsetX, offsetY }
+// Dibuja trayectoria X-Y centrada en la pantalla para modo XY.
+```
+
 ### 6.2 Stores (estado global)
 
 #### `stores/audio.js`
@@ -491,6 +526,7 @@ trigger          // writable({ source, level, slope, mode, holdoff })
 display          // writable({ intensity, persistence })
 mode             // writable('mono'|'stereo'|'add'|'sub'|'xy')
 acquisitionMode  // writable('sample'|'average'|'peak')
+hZoom            // writable(number, default 1)
 ```
 
 #### `stores/ui.js`
@@ -624,7 +660,7 @@ Al destruir:
 
 - [ ] Captura de audio del sistema con getDisplayMedia
 - [ ] Guía para configurar loopback nativo (PipeWire, BlackHole, VoiceMeeter)
-- [ ] Autoset (auto-ajuste de V/Div, T/Div y trigger)
+- [x] Autoscale (auto-ajuste de V/Div y T/Div)
 - [ ] Generador de señal interno (seno, cuadrada, triángulo, rampa, ruido)
 - [ ] Adquisición Single Sequence
 - [ ] Modo Average y Envelope
@@ -635,10 +671,11 @@ Al destruir:
 - [ ] Migrar a Electron con `desktopCapturer` para captura de sistema sin workaround
 - [ ] Modo de disparo avanzado (pulse, video, runt)
 - [ ] Decodificación de protocolos seriales (UART, I2C, SPI)
+- [ ] Cursores de medición: líneas movibles en pantalla para medir ∆V y ∆T entre dos puntos
 - [ ] Almacenamiento de formas de onda (referencia)
 - [ ] Interfaz remota (WebSocket a sonda externa)
 
 ---
 
 *Documentación generada durante el desarrollo del proyecto Osciloscopio Web.*
-*Última actualización: 2026-07-29*
+*Última actualización: 2026-07-29* (Añadidos: Autoscale, Zoom H, modos de visualización)

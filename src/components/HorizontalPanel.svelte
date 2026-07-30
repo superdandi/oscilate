@@ -1,6 +1,6 @@
 <script>
   import Tooltip from './Tooltip.svelte'
-  import { timePerDiv, hPosition, mode } from '../stores/controls.js'
+  import { timePerDiv, hPosition, hZoom, mode } from '../stores/controls.js'
 
   const T_DIV_STEPS = [
     1e-6, 2e-6, 5e-6,
@@ -76,6 +76,17 @@
       <button class="btn-xy" class:active={$mode === 'xy'} on:click={toggleXY}>
         {$mode === 'xy' ? 'ON' : 'OFF'}
       </button>
+    </Tooltip>
+  </div>
+
+  <div class="ctrl-row">
+    <span class="label">Zoom H</span>
+    <Tooltip text="Zoom horizontal. Expande la señal para ver detalles finos. Rango: 1x a 50x.">
+      <div class="step-group">
+        <button class="step-btn" on:click={() => hZoom.update(v => Math.max(1, v / 2))}>−</button>
+        <span class="value">{$hZoom}x</span>
+        <button class="step-btn" on:click={() => hZoom.update(v => Math.min(50, v * 2))}>+</button>
+      </div>
     </Tooltip>
   </div>
 </div>

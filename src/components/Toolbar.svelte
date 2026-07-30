@@ -5,6 +5,7 @@
   import { audioState, isRunning } from '../stores/audio.js'
   import { mode } from '../stores/controls.js'
   import { layoutMode, availableSources } from '../stores/ui.js'
+  import { autoscale } from '../utils/autoscale.js'
   import Tooltip from './Tooltip.svelte'
 
   let selectedSourceType = 'mic'
@@ -110,6 +111,14 @@
 
   <div class="toolbar-divider"></div>
 
+  <Tooltip text="Ajusta automáticamente Volts/Div y Time/Div para mostrar la señal correctamente centrada con ~4 ciclos visibles.">
+    <button class="btn-auto" on:click={autoscale}>
+      AUTO
+    </button>
+  </Tooltip>
+
+  <div class="toolbar-divider"></div>
+
   <Tooltip text="Alternar entre modo laboratorio (pantalla + controles) y pantalla completa. Atajo: F11.">
     <button class="btn-icon" on:click={toggleFullscreen}>
       {$layoutMode === 'lab' ? '⛶' : '⊞'}
@@ -156,6 +165,8 @@
   .btn-source { min-width: 60px; }
   .btn-mode { font-size: 10px; padding: 3px 6px; }
   .btn-icon { font-size: 16px; padding: 2px 8px; }
+  .btn-auto { color: #ffaa00; border-color: #664400; min-width: 50px; }
+  .btn-auto:hover { background: #332200; }
   select {
     background: #1a1a1a;
     color: #ccc;

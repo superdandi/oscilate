@@ -10,7 +10,7 @@
   import {
     voltsPerDiv, timePerDiv, position, hPosition,
     channelEnabled, invert, trigger, mode,
-    display
+    display, hZoom
   } from '../stores/controls.js'
   import { showGrid, showMeasurements } from '../stores/ui.js'
 
@@ -30,6 +30,7 @@
   let _trigger
   let _mode
   let _display
+  let _hZoom
   let _showGrid
   let _showMeasurements
 
@@ -47,6 +48,7 @@
     trigger.subscribe(v => _trigger = v),
     mode.subscribe(v => _mode = v),
     display.subscribe(v => _display = v),
+    hZoom.subscribe(v => _hZoom = v),
     showGrid.subscribe(v => _showGrid = v),
     showMeasurements.subscribe(v => _showMeasurements = v)
   ]
@@ -81,8 +83,10 @@
       drawGrid(ctx, w / dpr, h / dpr)
     }
 
-    const ch1Data = _timeDomainData?.ch1
-    const ch2Data = _timeDomainData?.ch2
+    const rawCh1 = _timeDomainData?.ch1
+    const rawCh2 = _timeDomainData?.ch2
+    const ch1Data = rawCh1 ? zoomSlice(rawCh1, _hZoom) : rawCh1
+    const ch2Data = rawCh2 ? zoomSlice(rawCh2, _hZoom) : rawCh2
     const trig = _trigger
     const mode = _mode
     const w2 = w / dpr
@@ -226,6 +230,13 @@
     ctx.fillText(right, width - 8, y)
 
     ctx.restore()
+  }
+
+  function zoomSlice(data, zoom) {
+    if (zoom <= 1 || !data || data.length === 0) return data
+    const len = Math.floor(data.length / zoom)
+    const start = Math.floor((data.length - len) / 2)
+    return data.subarray(start, start + len)
   }
 
   function formatVolts(v) {

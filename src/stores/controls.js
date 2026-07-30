@@ -29,3 +29,5 @@ export const mode = writable('mono')
 export const acquisitionMode = writable('sample')
 
 export const xyscale = writable(1)
+
+export const hZoom = writable(1)
