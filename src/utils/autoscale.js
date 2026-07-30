@@ -1,3 +1,4 @@
+import { get } from 'svelte/store'
 import { voltsPerDiv, timePerDiv, channelEnabled, hZoom } from '../stores/controls.js'
 import { timeDomainData, sampleRate } from '../stores/audio.js'
 
@@ -63,9 +64,9 @@ function detectFrequency(data, sr) {
 }
 
 export function autoscale() {
-  const chEnabled = channelEnabled.value()
-  const data = timeDomainData.value()
-  const sr = sampleRate.value()
+  const chEnabled = get(channelEnabled)
+  const data = get(timeDomainData)
+  const sr = get(sampleRate)
 
   if (!data || sr <= 0) return
 

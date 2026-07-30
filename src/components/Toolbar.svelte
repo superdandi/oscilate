@@ -10,6 +10,7 @@
 
   let selectedSourceType = 'mic'
   let selectedDeviceId = 'default'
+  let autoFlash = $state(false)
 
   async function refreshDevices() {
     const devices = await listAudioDevices()
@@ -112,7 +113,15 @@
   <div class="toolbar-divider"></div>
 
   <Tooltip text="Ajusta automáticamente Volts/Div y Time/Div para mostrar la señal correctamente centrada con ~4 ciclos visibles.">
-    <button class="btn-auto" on:click={autoscale}>
+    <button
+      class="btn-auto"
+      class:flash={autoFlash}
+      on:click={() => {
+        autoscale()
+        autoFlash = true
+        setTimeout(() => autoFlash = false, 400)
+      }}
+    >
       AUTO
     </button>
   </Tooltip>
@@ -167,6 +176,15 @@
   .btn-icon { font-size: 16px; padding: 2px 8px; }
   .btn-auto { color: #ffaa00; border-color: #664400; min-width: 50px; }
   .btn-auto:hover { background: #332200; }
+  .btn-auto.flash {
+    background: #ffaa00;
+    color: #111;
+    animation: pulse 0.4s ease-out;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 170, 0, 0.6); }
+    100% { box-shadow: 0 0 0 10px rgba(255, 170, 0, 0); }
+  }
   select {
     background: #1a1a1a;
     color: #ccc;
