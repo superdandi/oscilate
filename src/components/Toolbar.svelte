@@ -128,7 +128,7 @@
 
   <div class="toolbar-divider"></div>
 
-  <Tooltip text="Alternar entre modo laboratorio (pantalla + controles) y pantalla completa. Atajo: F11.">
+    <Tooltip text="Alternar entre modo laboratorio y pantalla completa de la app (solo layout). F11 para pantalla completa nativa del navegador.">
     <button class="btn-icon" on:click={toggleFullscreen}>
       {$layoutMode === 'lab' ? '⛶' : '⊞'}
     </button>

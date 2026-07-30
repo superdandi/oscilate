@@ -271,7 +271,8 @@ Con loopback nativo, se usa `getUserMedia({ deviceId: 'dispositivo_loopback' })`
 **Pantalla completa:**
 - Solo la animación del CRT ocupa toda la ventana
 - Botón "SALIR" semi-transparente en esquina superior derecha
-- Toggle con F11, Ctrl+F, o botón en la toolbar
+- F11: pantalla completa nativa del navegador (la app sincroniza layout automáticamente)
+- Ctrl+F o botón en la toolbar: solo toggle del layout app (sin browser fullscreen)
 
 ### 4.4 fftSize=2048, smoothingTimeConstant=0
 
@@ -408,9 +409,9 @@ como micrófono.
 
 | Tecla | Acción |
 |-------|--------|
-| F11 | Alternar pantalla completa / laboratorio |
-| Ctrl+F | Alternar pantalla completa / laboratorio |
-| Esc | Salir de pantalla completa |
+| F11 | Pantalla completa nativa del navegador (la app sincroniza vía `fullscreenchange`) |
+| Ctrl+F | Alterna layout app entre laboratorio y fullscreen |
+| Esc | Sale de layout fullscreen de la app (si no hay browser FS activo) |
 
 ---
 
@@ -688,4 +689,4 @@ Al destruir:
 ---
 
 *Documentación generada durante el desarrollo del proyecto Osciloscopio Web.*
-*Última actualización: 2026-07-29* (Añadidos: Autoscale, Zoom H, modos de visualización, bugfix store `.value()`)
+*Última actualización: 2026-07-29* (F11 nativo del navegador, Ctrl+F/toolbar solo layout app)

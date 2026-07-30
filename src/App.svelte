@@ -9,20 +9,26 @@
 
   const unsub = layoutMode.subscribe(v => _layoutMode = v)
 
+  function handleFullscreenChange() {
+    layoutMode.set(document.fullscreenElement ? 'fullscreen' : 'lab')
+  }
+
   function handleKeydown(e) {
-    if (e.key === 'F11' || (e.key === 'f' && e.ctrlKey)) {
+    if (e.key === 'f' && e.ctrlKey) {
       e.preventDefault()
       layoutMode.update(v => v === 'lab' ? 'fullscreen' : 'lab')
     }
-    if (e.key === 'Escape' && _layoutMode === 'fullscreen') {
+    if (e.key === 'Escape' && _layoutMode === 'fullscreen' && !document.fullscreenElement) {
       layoutMode.set('lab')
     }
   }
 
   onMount(() => {
     window.addEventListener('keydown', handleKeydown)
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
     return () => {
       window.removeEventListener('keydown', handleKeydown)
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
       unsub()
       destroyEngine()
     }
