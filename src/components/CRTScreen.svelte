@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from 'svelte'
   import { drawGrid } from '../rendering/grid.js'
   import { drawWaveform } from '../rendering/waveform.js'
+  import { drawLissajous } from '../rendering/lissajous.js'
   import { drawCRTEffect } from '../rendering/crt-effect.js'
   import { computeMeasurements } from '../rendering/measurements.js'
   import { findTriggerPoint } from '../utils/trigger.js'
@@ -83,36 +84,91 @@
     const ch1Data = _timeDomainData?.ch1
     const ch2Data = _timeDomainData?.ch2
     const trig = _trigger
-    const ch1Pos = _position.ch1
-    const ch2Pos = _position.ch2
+    const mode = _mode
+    const w2 = w / dpr
+    const h2 = h / dpr
+    const ch1Scale = 1 / (_voltsPerDiv.ch1 * 4)
+    const ch2Scale = 1 / (_voltsPerDiv.ch2 * 4)
+    const ch1Inv = _invert.ch1 ? -ch1Scale : ch1Scale
+    const ch2Inv = _invert.ch2 ? -ch2Scale : ch2Scale
 
-    if (_channelEnabled.ch1 && ch1Data) {
-      const scale = 1 / (_voltsPerDiv.ch1 * 4)
-      drawWaveform(ctx, w / dpr, h / dpr, ch1Data, {
-        color: '#00ff88',
-        intensity: _display.intensity,
-        offset: ch1Pos,
-        scale: _invert.ch1 ? -scale : scale,
-        triggerLevel: trig.source === 'ch1' ? trig.level : null
-      })
-    }
-
-    if (_channelEnabled.ch2 && ch2Data && ch2Data.length > 0) {
-      const scale = 1 / (_voltsPerDiv.ch2 * 4)
-      drawWaveform(ctx, w / dpr, h / dpr, ch2Data, {
-        color: '#ff8800',
-        intensity: _display.intensity * 0.8,
-        offset: ch2Pos,
-        scale: _invert.ch2 ? -scale : scale,
-        triggerLevel: trig.source === 'ch2' ? trig.level : null
-      })
+    if (mode === 'mono') {
+      const data = ch1Data
+      if (data && data.length > 0) {
+        drawWaveform(ctx, w2, h2, data, {
+          color: '#00ff88',
+          intensity: _display.intensity,
+          offset: _position.ch1,
+          scale: ch1Inv,
+          triggerLevel: trig.source === 'ch1' ? trig.level : null
+        })
+      }
+    } else if (mode === 'stereo') {
+      if (_channelEnabled.ch1 && ch1Data && ch1Data.length > 0) {
+        drawWaveform(ctx, w2, h2, ch1Data, {
+          color: '#00ff88',
+          intensity: _display.intensity,
+          offset: _position.ch1,
+          scale: ch1Inv,
+          triggerLevel: trig.source === 'ch1' ? trig.level : null
+        })
+      }
+      if (_channelEnabled.ch2 && ch2Data && ch2Data.length > 0) {
+        drawWaveform(ctx, w2, h2, ch2Data, {
+          color: '#ff8800',
+          intensity: _display.intensity * 0.8,
+          offset: _position.ch2,
+          scale: ch2Inv,
+          triggerLevel: trig.source === 'ch2' ? trig.level : null
+        })
+      }
+    } else if (mode === 'add') {
+      if (ch1Data && ch2Data && ch1Data.length > 0 && ch2Data.length > 0) {
+        const len = Math.min(ch1Data.length, ch2Data.length)
+        const sum = new Float32Array(len)
+        for (let i = 0; i < len; i++) sum[i] = (ch1Data[i] + ch2Data[i]) / 2
+        drawWaveform(ctx, w2, h2, sum, {
+          color: '#ff00ff',
+          intensity: _display.intensity,
+          offset: (_position.ch1 + _position.ch2) / 2,
+          scale: (ch1Inv + ch2Inv) / 2,
+          triggerLevel: trig.level
+        })
+      }
+    } else if (mode === 'sub') {
+      if (ch1Data && ch2Data && ch1Data.length > 0 && ch2Data.length > 0) {
+        const len = Math.min(ch1Data.length, ch2Data.length)
+        const diff = new Float32Array(len)
+        for (let i = 0; i < len; i++) diff[i] = (ch1Data[i] - ch2Data[i]) / 2
+        drawWaveform(ctx, w2, h2, diff, {
+          color: '#ffff00',
+          intensity: _display.intensity,
+          offset: (_position.ch1 - _position.ch2) / 2,
+          scale: (ch1Inv + ch2Inv) / 2,
+          triggerLevel: trig.level
+        })
+      }
+    } else if (mode === 'xy') {
+      if (ch1Data && ch2Data && ch1Data.length > 0 && ch2Data.length > 0) {
+        const len = Math.min(ch1Data.length, ch2Data.length)
+        const xData = ch1Data.subarray(0, len)
+        const yData = ch2Data.subarray(0, len)
+        drawLissajous(ctx, w2, h2, xData, yData, {
+          color: '#00ff88',
+          intensity: _display.intensity * 1.2,
+          scaleX: ch1Inv * 2,
+          scaleY: ch2Inv * 2,
+          offsetX: _position.ch1,
+          offsetY: -_position.ch2
+        })
+      }
     }
 
     if (_showMeasurements) {
-      measurements.ch1 = ch1Data ? computeMeasurements(ch1Data, _sampleRate, _voltsPerDiv.ch1) : null
-      measurements.ch2 = ch2Data ? computeMeasurements(ch2Data, _sampleRate, _voltsPerDiv.ch2) : null
+      if (ch1Data) measurements.ch1 = computeMeasurements(ch1Data, _sampleRate, _voltsPerDiv.ch1)
+      if (ch2Data) measurements.ch2 = computeMeasurements(ch2Data, _sampleRate, _voltsPerDiv.ch2)
 
-      drawMeasurements(ctx, w / dpr, h / dpr, measurements)
+      drawMeasurements(ctx, w2, h2, measurements)
     }
 
     drawCRTEffect(ctx, w / dpr, h / dpr)
